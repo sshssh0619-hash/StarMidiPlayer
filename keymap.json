@@ -1,0 +1,16 @@
+{
+  "comment": "Confirmed 스타합주실 v1.3.3 layout: Q through I is one chromatic C-to-C octave. MIDI channel numbers are zero-based.",
+  "normal": {
+    "60": "q", "61": "2", "62": "w", "63": "3", "64": "e", "65": "r",
+    "66": "5", "67": "t", "68": "6", "69": "y", "70": "7", "71": "u", "72": "i"
+  },
+  "octave_down_modifier": "shift",
+  "octave_up_modifier": "space",
+  "alto_modifier": "ctrl",
+  "octave_semitones": 12,
+  "alto_channels": [1],
+  "optional_lower_row": {
+    "comment": "No lower-row keys have been confirmed for this map. Add known MIDI-note-to-key pairs here if needed; they will be used by the mapper.",
+    "keys": {}
+  }
+}

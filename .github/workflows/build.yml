@@ -1,0 +1,37 @@
+name: Build StarMidiPlayer
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip; python -m pip install -r requirements.txt
+
+      - name: Build one-file executable
+        run: python -m PyInstaller --noconfirm --clean StarMidiPlayer.spec
+
+      - name: Upload StarMidiPlayer.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: StarMidiPlayer-windows
+          path: dist/StarMidiPlayer.exe
+          if-no-files-found: error
