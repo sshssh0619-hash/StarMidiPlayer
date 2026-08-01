@@ -72,7 +72,11 @@ class MidiPlayer:
                     if held.get(stroke, 0) == 0:
                         self._on_log("KEY DOWN " + self._description(event, stroke))
                         if send_keys:
-                            self._sender.press(stroke)
+                            # The map detects the key edge.  SendInput emits a
+                            # complete modifier-down, note-down/up, modifier-up
+                            # sequence so Windows never receives a stuck key.
+                            self._sender.send_stroke(stroke)
+                        self._on_log("KEY UP   " + self._description(event, stroke) + " (tap)")
                     else:
                         self._on_log("HOLD +1 " + self._description(event, stroke))
                     held[stroke] = held.get(stroke, 0) + 1
@@ -81,9 +85,7 @@ class MidiPlayer:
                     released = active[identity].pop(0)
                     held[released] -= 1
                     if held[released] == 0:
-                        self._on_log("KEY UP   " + self._description(event, released))
-                        if send_keys:
-                            self._sender.release(released)
+                        self._on_log("NOTE OFF  " + self._description(event, released))
                         del held[released]
                     else:
                         self._on_log("HOLD -1 " + self._description(event, released))
@@ -94,6 +96,4 @@ class MidiPlayer:
             self._on_log(f"ERROR: {exc}")
         finally:
             for stroke in list(held):
-                self._on_log(f"KEY UP   cleanup: {'+'.join(stroke.modifiers + (stroke.key,)).upper()}")
-                if send_keys:
-                    self._sender.release(stroke)
+                self._on_log(f"NOTE OFF  cleanup: {'+'.join(stroke.modifiers + (stroke.key,)).upper()}")
